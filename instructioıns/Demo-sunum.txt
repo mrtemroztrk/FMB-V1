@@ -1,0 +1,470 @@
+
+                                   FlavorMap
+                  Restaurant Review & Discovery Platform
+
+--------------------------------------------------------------------------------
+PROGRESS DEMO HAZIRLIK PLANI
+                         Hafta 8  -  İlk Demo Sunumu
+
+           MS1 + MS2 = Proje Kurulumu + Modeller + Dinamik Sayfalar
+
+                                 Ekip Üyeleri
+                         🟢  Kişi A  -  [Ad Soyad]
+                         🟠  Kişi B  -  [Ad Soyad]
+                         🔵  Kişi C  -  [Ad Soyad]
+
+    CSE 220  -  Web Programming  |  Acıbadem Üniversitesi  |  Spring 2026
+
+1. Progress Demo'da Ne Bekleniyor?
+Hafta 8'de 10 dakikalık canlı demo sunacaksınız. Hoca şunları görmek istiyor:
+
+                                   Beklenen
+                                  Açıklama
+Çalışan uygulama + gerçek veri
+Tarayıcıda açılan, veritabanından çekilen gerçek verilerle çalışan site
+Restoran listesi & detay sayfaları
+Dinamik içerik gösteren liste ve detay sayfaları
+Admin panel + dolu veri
+Modeller admin'e kayıtlı, örnek verilerle doldurulmuş
+Model tasarımı açıklaması
+Hangi modeller var, nasıl ilişkili, neden bu tasarım
+Kalan özellikler planı
+Bundan sonra ne yapacaksınız, kısa yol haritası
+Tüm üyeler soru cevaplayabilmeli
+Hoca herhangi birine kodun herhangi bir kısmını sorabilir
+
+   ⚠️  ÖNEMLİ: Bu demoda auth, CRUD, form, filtre, arama gibi özellikler BEKLENMEZ. Sadece MS1 + MS2 yeterlidir.
+
+2. Tamamlanması Gereken Görevler
+Aşağıda ilk demo için tamamlanması gereken tüm görevler, sırasıyla ve kişi bazında listelenmiştir.
+
+2.1 MS1  -  Proje Kurulumu + Views + Templates
+Hedef: Django projesi ayakta, URL'ler çalışıyor, tüm sayfalar base.html'den türeyen template'lerle görüntüleniyor.
+
+                                       #
+                                    Görev
+                                     Kişi
+                           Detay & Yapılacaklar
+                                      T01
+Django Proje Oluşturma
+                                       A
+Terminal komutları:
+django-admin startproject flavormap .
+python manage.py startapp restaurants
+settings.py: INSTALLED_APPS'a 'restaurants' ekle
+requirements.txt oluştur (Django==5.x)
+.gitignore: db.sqlite3, __pycache__, *.pyc, .env
+                                      T02
+URL Routing Yapısı
+                                       A
+flavormap/urls.py:
+path('', include('restaurants.urls'))
+restaurants/urls.py  -  en az 5 pattern:
+'' --> home,  'restaurants/' --> list,  'restaurants/<int:pk>/' --> detail
+'about/' --> about,  'contact/' --> contact
+                                      T03
+base.html Template
+                                       B
+templates/base.html oluştur:
+Bootstrap 5 CDN link (CSS + JS)
+<nav>  -  Logo, Ana Sayfa, Restoranlar, Hakkımızda, İletişim linkleri
+{% block title %}, {% block content %} tanımla
+<footer>  -  copyright bilgisi
+settings.py: TEMPLATES DIRS --> [BASE_DIR / 'templates']
+                                      T04
+Ana Sayfa View & Template
+                                       B
+restaurants/views.py  -  index fonksiyonu:
+Hardcoded dict listesi: 3 - 5 örnek restoran
+return render(request, 'restaurants/index.html', context)
+Template'de {% for r in restaurants %} ile listeleme
+{% if restaurants %} / {% else %} kontrolü
+                                      T05
+Restoran Listesi Sayfası
+                                       C
+restaurants/views.py  -  restaurant_list:
+Hardcoded restoran listesi (isim, kategori, fiyat, puan)
+Bootstrap card grid ile gösterim (row + col-md-4)
+Her kartta {% url 'restaurant_detail' r.id %} linki
+{% extends 'base.html' %} ile miras
+                                      T06
+Restoran Detay Sayfası
+                                       C
+restaurants/views.py  -  restaurant_detail(request, pk):
+Dict'ten pk ile eşleşen restoranı bul
+Template: isim, açıklama, adres, telefon, fiyat
+{% if restaurant.menu %} ile menü varsa göster
+İleride review listesi eklenecek bölüm için placeholder
+                                      T07
+About & Contact Sayfaları
+                                       A
+Statik içerik sayfaları:
+about.html: Proje hakkında bilgi, ekip tanıtımı
+contact.html: İletişim formu (henüz işlevsiz, sadece görsel)
+{% url %} tag ile tüm sayfalara navigasyon kontrolü
+
+   ✅  MS1 Tamamlandığında: Tarayıcıda 5 sayfa açılıyor, navbar çalışıyor, template inheritance görünüyor.
+2.2 MS2  -  Models + Admin + Dinamik Veri
+Hedef: Veritabanı modelleri tasarlanmış, migration'lar çalışmış, admin panel dolu, sayfalar gerçek veri gösteriyor.
+
+                                       #
+                                    Görev
+                                     Kişi
+                           Detay & Yapılacaklar
+                                      T08
+Category & Location Modelleri
+                                       A
+restaurants/models.py:
+class Category(models.Model):
+  name = CharField(max_length=100)
+  slug = SlugField(unique=True)
+  description = TextField(blank=True)
+class Location(models.Model):
+  city = CharField(max_length=100)
+  district = CharField(max_length=100)
+Her ikisinde de __str__ metodu yaz
+                                      T09
+Restaurant Modeli
+                                       B
+class Restaurant(models.Model):
+  name = CharField(max_length=200)
+  description = TextField()
+  address = CharField(max_length=300)
+  phone = CharField(max_length=20)
+  price_range = CharField(choices=[('Euro','Euro'),('EuroEuro','EuroEuro'),('EuroEuroEuro','EuroEuroEuro')])
+  category = ForeignKey(Category, on_delete=SET_NULL, null=True)
+  location = ForeignKey(Location, on_delete=SET_NULL, null=True)
+  created_by = ForeignKey(User, on_delete=CASCADE)
+  created_at = DateTimeField(auto_now_add=True)
+  __str__ ve average_rating() property yaz
+                                      T10
+Review Modeli
+                                       C
+class Review(models.Model):
+  restaurant = ForeignKey(Restaurant, on_delete=CASCADE, related_name='reviews')
+  user = ForeignKey(User, on_delete=CASCADE)
+  rating = IntegerField(validators=[MinValue(1), MaxValue(5)])
+  comment = TextField()
+  created_at = DateTimeField(auto_now_add=True)
+  class Meta: unique_together = ('user', 'restaurant')
+                                      T11
+MenuItem & OpeningHours
+                                       A
+class MenuItem(models.Model):
+  restaurant FK, name, description, price (Decimal), category
+class OpeningHours(models.Model):
+  restaurant FK, day_of_week (0-6 choices), open_time, close_time
+  unique_together = ('restaurant', 'day_of_week')
+                                      T12
+Favorite & ReviewReply
+                                       B
+class Favorite(models.Model):
+  user FK, restaurant FK, added_at DateTimeField
+  unique_together = ('user', 'restaurant')
+class ReviewReply(models.Model):
+  review FK, user FK, comment TextField, created_at
+                                      T13
+Migration & Admin Panel
+                                       C
+Terminal:
+python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser
+restaurants/admin.py:
+Her model için @admin.register + ModelAdmin
+list_display, search_fields, list_filter özelleştirme
+                                      T14
+Test Verileri (Seed Data)
+                                       A
+management/commands/seed_data.py:
+En az 5 kategori: Türk, İtalyan, Fast Food, Deniz Ürünleri, Cafe
+En az 3 lokasyon: İstanbul/Kadıköy, İstanbul/Beşiktaş, Ankara/Çankaya
+En az 10 restoran (farklı kategori ve fiyat aralıkları)
+Her restorana 2 - 3 menü öğesi + çalışma saatleri
+Bazı restoranlara 3 - 5 örnek yorum (farklı puanlarla)
+DEMO İÇİN KRİTİK: Veri olmadan demo yapılamaz!
+                                      T15
+View'ları Dinamik Yap
+                                       B
+Tüm view'lardaki hardcoded veriyi ORM'a çevir:
+index: Restaurant.objects.all()[:6] (son eklenenler)
+restaurant_list: Restaurant.objects.select_related('category','location').all()
+restaurant_detail: get_object_or_404(Restaurant, pk=pk)
+Detay sayfasında: restaurant.reviews.all(), restaurant.menuitem_set.all()
+                                      T16
+Model Metodları & Avg Rating
+                                       C
+Restaurant modeline ekle:
+@property
+def average_rating(self):
+  avg = self.reviews.aggregate(Avg('rating'))['rating__avg']
+  return round(avg, 1) if avg else 0
+Template'de: {{ restaurant.average_rating }} kullan
+Tüm __str__ metodlarını kontrol et
+                                      T17
+GitHub Repo & README
+                                       C
+GitHub repository oluştur ve paylaş:
+README.md: Proje adı, açıklama, kurulum adımları
+pip install -r requirements.txt
+python manage.py migrate && python manage.py seed_data
+python manage.py runserver
+TA'ya repo linkini spreadsheet'e yaz
+
+   ✅  MS2 Tamamlandığında: Veritabanı dolu, admin çalışıyor, sayfalar gerçek veri gösteriyor, GitHub hazır.
+3. Haftalık Çalışma Takvimi
+Demo'ya kadar olan 5 haftalık süreci aşağıdaki takvime göre yönetin:
+
+                                     Hafta
+                                    Kişi A
+                                    Kişi B
+                                    Kişi C
+                                     Hedef
+                                       3
+T01  -  Proje kurulum
+T02  -  URL routing
+T03  -  base.html
+T04  -  Ana sayfa
+T05  -  Liste sayfası
+T06  -  Detay sayfası
+Sayfalar çalışsın
+                                       4
+T07  -  About/Contact
+T08  -  Category/Location
+T09  -  Restaurant model
+T12  -  Favorite/Reply
+T10  -  Review model
+T11  -  MenuItem/Hours
+MS1 bitti, modeller başlasın
+                                       5
+T11 tamamla
+T14  -  Seed data
+T15  -  Dinamik view'lar
+T13  -  Migration/Admin
+T16  -  avg_rating
+Modeller + Admin tamamlansın
+                                       6
+Test & bug fix
+Template güncelleme
+T17  -  GitHub/README
+Admin özelleştirme
+MS2 bitti!
+                                       7
+Demo prova
+Demo prova
+Demo prova
+Son kontroller
+                                       8
+DEMO SUNUMU
+DEMO SUNUMU
+DEMO SUNUMU
+PROGRESS DEMO
+
+3.1 Commit Sırası (Bağımlılıklar)
+Görevler aşağıdaki sırayla commit atılmalıdır. Ok işareti "bu bitmeden diğeri başlayamaz" anlamına gelir:
+
+Aşama 1: T01 --> T02  (A yapar, proje iskeleti olmadan hiçbir şey yapılamaz)
+Aşama 2: T03  (B yapar, base.html olmadan diğer template'ler extends yapamaz)
+Aşama 3: T04 + T05 + T06 + T07  (paralel yürüyebilir, her biri bağımsız sayfa)
+Aşama 4: T08 + T09 + T10  (paralel, model tanımları bağımsız yazılabilir)
+Aşama 5: T11 + T12  (Restaurant modeli bittikten sonra, FK bağımlılığı)
+Aşama 6: T13  (Tüm modeller bittikten sonra migration + admin)
+Aşama 7: T14  (Admin çalışır durumda olduktan sonra seed data)
+Aşama 8: T15 + T16  (Seed data olduktan sonra dinamik view ve avg_rating)
+Aşama 9: T17  (Her şey bitince GitHub + README)
+4. Sunum Rehberi  -  Kim Ne Anlatacak?
+10 dakikalık demo süresinde her kişi kendi yaptığı işi sunar. Aşağıda her kişi için "ne anlatacaksın, ne göstereceksin, hangi sorulara hazır ol" detaylı olarak yazılmıştır.
+
+  🟢  KİŞİ A  -  Progress Demo Sunum Planı
+Sunum Süresi: ~3.5 dakika
+A-1. Proje Yapısı & URL Routing (T01, T02, T07)  -  1.5 dk
+Söyle: "Projenin temelini ben kurdum. django-admin startproject ile FlavorMap projesini, startapp ile restaurants uygulamasını oluşturdum. settings.py'de uygulama kaydı, template dizini ve static dosya ayarlarını yaptım."
+Söyle: "URL yapısını iki katmanlı kurdum. Ana urls.py'de include() ile restaurants app'ine yönlendiriyorum. App içinde 5 URL pattern tanımladım: ana sayfa, restoran listesi, restoran detay, hakkımızda ve iletişim. Bu modular yapı sayesinde ileride yeni URL'ler eklemek kolay olacak."
+Göster: Tarayıcıda sırayla localhost:8000/, /restaurants/, /about/, /contact/ aç. Her sayfanın URL'ini göster.
+
+Hazır ol bu sorulara:
+  ::  "include() ne işe yarar, neden kullandın?"
+  ::  "path() ile re_path() farkı ne?"
+  ::  "URL'deki <int:pk> ne anlama geliyor?"
+  ::  "INSTALLED_APPS'a neden eklenmesi gerekiyor?"
+
+A-2. Category, Location, MenuItem, OpeningHours Modelleri (T08, T11)  -  1 dk
+Söyle: "Veritabanı tasarımında ben Category, Location, MenuItem ve OpeningHours modellerini yazdım. Category'de slug alanı ekledim  -  bu sayede URL'lerde /category/turk-mutfagi gibi temiz adresler kullanabileceğiz. Location modelinde city ve district'i ayrı tuttum çünkü ileride hem şehir hem ilçe bazında filtreleme yapacağız."
+Söyle: "MenuItem'da her öğeyi restaurant ile ForeignKey ile bağladım, on_delete=CASCADE kullandım  -  restoran silinirse menü de silinir. OpeningHours'da gün bilgisini IntegerField + choices ile tuttum: 0=Pazartesi, 6=Pazar. unique_together ile aynı güne iki kayıt girilmesini engelledim."
+Göster: Admin panelde Category listesini aç, bir restorana ait menü öğelerini göster, çalışma saatlerini göster.
+
+Hazır ol bu sorulara:
+  ::  "on_delete=CASCADE vs SET_NULL farkı ne, neden hangisini seçtin?"
+  ::  "SlugField ne işe yarar?"
+  ::  "unique_together ne demek, neden kullandın?"
+  ::  "IntegerField + choices vs CharField + choices ne fark eder?"
+
+A-3. Seed Data (T14)  -  1 dk
+Söyle: "Test verilerini otomatik oluşturmak için Django management command yazdım. python manage.py seed_data komutuyla 5 kategori, 3 lokasyon, 10 restoran, menü öğeleri ve örnek yorumlar oluşturuluyor. Bu sayede projeyi sıfırdan kuran biri tek komutla demo verilerine sahip oluyor."
+Göster: Terminal'de komutu çalıştır (veya çalıştırdığını anlat). Admin'da verilerin oluştuğunu göster.
+
+Hazır ol bu sorulara:
+  ::  "Management command nasıl yazılır, hangi klasör yapısında?"
+  ::  "get_or_create() ne işe yarar, neden create() yerine bunu kullandın?"
+  🟠  KİŞİ B  -  Progress Demo Sunum Planı
+Sunum Süresi: ~3.5 dakika
+B-1. Template Inheritance & base.html (T03, T04)  -  1 dk
+Söyle: "Template yapısını ben kurdum. base.html ana template'imiz  -  içinde Bootstrap 5 CDN, navbar, {% block content %} ve footer var. Tüm sayfalar {% extends 'base.html' %} ile bu template'i miras alıyor. Bu sayede navbar veya footer'da bir değişiklik yaptığımızda tüm sayfalar otomatik güncelleniyor."
+Söyle: "Ana sayfayı da ben tasarladım. İlk aşamada hardcoded veri ile başladım  -  view'da Python dict listesi oluşturup template'e context olarak geçtik. Sonra MS2'de bunu ORM sorgularına çevirdim."
+Göster: Ana sayfa template kodunu kısaca göster: {% extends %}, {% block %}, {% for %} kullanımlarını işaret et. Farklı sayfalarda navbarın tutarlı olduğunu göster.
+
+Hazır ol bu sorulara:
+  ::  "Template inheritance ne demek, avantajı ne?"
+  ::  "{% block %} ile {% include %} farkı ne?"
+  ::  "{% url 'restaurant_detail' pk=r.pk %} nasıl çalışıyor?"
+  ::  "Static dosyaları nasıl dahil ettiniz? {% load static %} ne yapar?"
+
+B-2. Restaurant Modeli & Tasarım Kararları (T09, T12)  -  1.5 dk
+Söyle: "Restaurant modelini ben tasarladım. 10 alan içeriyor: name, description, address, phone, price_range, category ForeignKey, location ForeignKey, created_by User ForeignKey, created_at ve updated_at. price_range için CharField with choices kullandım: Euro, EuroEuro, EuroEuroEuro. Bu sayede hem veritabanında temiz tutuluyor hem template'de get_price_range_display() ile gösteriliyor."
+Söyle: "Ayrıca Favorite ve ReviewReply modellerini de ben yazdım. Favorite'da user + restaurant unique_together ile aynı restorana birden fazla favori eklenmesini engelledim. ReviewReply tek seviye nesting sağlıyor  -  yoruma yanıt var ama yanıta yanıt yok, bu tasarımı bilerek basit tuttuk."
+Göster: Admin panelde Restaurant listesini aç, list_display sütunlarını göster. Bir restoranı açıp alanları göster. Favorite modelini göster.
+
+Hazır ol bu sorulara:
+  ::  "Category için neden on_delete=SET_NULL, created_by için neden CASCADE?"
+  ::  "price_range için neden IntegerField değil CharField choices?"
+  ::  "unique_together constraint veritabanı seviyesinde mi yoksa Django seviyesinde mi çalışır?"
+  ::  "related_name ne işe yarar?"
+
+B-3. Dinamik View Dönüşümü (T15)  -  1 dk
+Söyle: "MS1'de hardcoded veri kullanıyorduk, MS2'de ben tüm view'ları ORM sorgularına çevirdim. Restoran listesinde Restaurant.objects.select_related(`category', `location').all() kullanıyorum. select_related sayesinde her restoran için ayrı SQL sorgusu atılmıyor, tek sorguda category ve location verileri de geliyor. Bu N+1 query problemini çözüyor."
+Söyle: "Detay sayfasında get_object_or_404 kullanıyorum  -  restoran bulunamazsa otomatik 404 sayfası dönüyor. İlişkili verileri de çekiyorum: restaurant.reviews.all() ve restaurant.menuitem_set.all() ile yorumlar ve menü öğeleri geliyor."
+Göster: Restoran listesini aç, bir restorana tıkla, detay sayfasında ORM'dan gelen tüm verileri göster: isim, kategori, menü, yorumlar, puan.
+
+Hazır ol bu sorulara:
+  ::  "select_related ile prefetch_related farkı ne?"
+  ::  "get_object_or_404 ne yapar, neden objects.get() yerine bunu kullandın?"
+  ::  "N+1 query problemi ne demek?"
+  🔵  KİŞİ C  -  Progress Demo Sunum Planı
+Sunum Süresi: ~3 dakika
+C-1. Restoran Liste & Detay Sayfaları (T05, T06)  -  1 dk
+Söyle: "Restoran listesi ve detay sayfalarını ben geliştirdim. Liste sayfasında Bootstrap card grid yapısı kullanıyorum  -  row içinde col-md-4 ile 3'lü grid. Her kartta restoranin adı, kategorisi, fiyat aralığı ve ortalama puanı görünüyor."
+Söyle: "Detay sayfası en zengin sayfamız  -  restoran bilgileri, menü öğeleri, çalışma saatleri ve yorumlar tek sayfada. {% for item in restaurant.menuitem_set.all %} ile menüyü, {% for review in restaurant.reviews.all %} ile yorumları listeliyorum. {% if %} kontrolü ile boş durumları yönetiyorum: menü yoksa `Henüz menü eklenmemiş' yazısı çıkıyor."
+Göster: Restoran listesini aç, card yapısını göster. Bir restorana tıkla, detay sayfasında menü, saatler ve yorumlar bölümlerini göster. Menüsü olmayan bir restoranı da göster (boş durum).
+
+Hazır ol bu sorulara:
+  ::  "Template'de {{ restaurant.category.name }} derken arka planda ne oluyor?"
+  ::  "{% for %} içinde {% empty %} ne işe yarar?"
+  ::  "menuitem_set ne demek, nereden geliyor? related_name ile farkı ne?"
+
+C-2. Review Modeli & average_rating (T10, T16)  -  1 dk
+Söyle: "Review modelini ben yazdım. Her yorum bir kullanıcıya ve bir restorana bağlı. rating alanında MinValueValidator(1) ve MaxValueValidator(5) ile 1 - 5 arası zorunluluk koydum. unique_together = (`user', `restaurant') ile bir kullanıcı aynı restorana sadece bir yorum yazabiliyor."
+Söyle: "Ortalama puan hesaplamasını da ben yazdım. Restaurant modeline @property olarak average_rating ekledim. İçinde self.reviews.aggregate(Avg(`rating')) kullanıyorum  -  bu hesaplama veritabanı seviyesinde yapılıyor, Python'da değil. Hiç yorum yoksa 0 dönüyor, varsa 1 ondalığa yuvarlatıyorum."
+Göster: Farklı puanlara sahip 2 - 3 restoranı açıp ortalama puanların doğru hesaplandığını göster. Yorumu olmayan bir restoranı da göster.
+
+Hazır ol bu sorulara:
+  ::  "aggregate() vs annotate() farkı ne?"
+  ::  "@property decoratorü ne işe yarar? Neden normal metod değil?"
+  ::  "unique_together ihlal edilirse ne olur?"
+  ::  "Validator'lar nerede çalışır: form mu, veritabanı mı?"
+
+C-3. Admin Panel & GitHub (T13, T17)  -  1 dk
+Söyle: "Tüm modelleri admin panele kaydettim ve özelleştirdim. Örneğin RestaurantAdmin'da list_display ile isim, kategori, lokasyon, fiyat ve oluşturulma tarihi görünüyor. search_fields ile isim ve açıklamada arama yapılabiliyor. list_filter ile kategori ve fiyat aralığına göre yan filtre var."
+Söyle: "GitHub reposunu ben oluşturdum. README'da kurulum talimatları var: requirements kurulumu, migration, seed data ve server başlatma. Commit geçmişimizde her üyenin katkıları görülebiliyor."
+Göster: Admin panelde: restoran listesinde filtreleme yap, arama dene, bir restoranı düzenle. GitHub'da commit geçmişini kısaca göster.
+
+Hazır ol bu sorulara:
+  ::  "list_display vs list_display_links farkı ne?"
+  ::  "Admin panelde inline model nasıl eklenir?"
+  ::  "Migration dosyaları ne içerir, neden Git'e push ediyoruz?"
+5. 10 Dakikalık Demo Senaryosu
+Aşağıdaki senaryo adım adım izlenecektir. Her kişi kendi bölümünde söz alır.
+
+                                       #
+                                     Süre
+                                     Sunan
+                              Yapılacak İşlem
+                               Ekranda Görünen
+                                       1
+                                     0:30
+                                       A
+Projeyi tanıt: "FlavorMap, restoran keşfetme ve değerlendirme platformu"
+Ana sayfa açık
+                                       2
+                                     1:00
+                                       A
+URL yapısını açıkla, about ve contact sayfalarını göster
+Sayfa geçişleri
+                                       3
+                                     1:00
+                                       B
+base.html ve template inheritance'ı açıkla, navbar'ı göster
+Kod + tarayıcı
+                                       4
+                                     1:00
+                                       B
+Ana sayfa view'ını anlat: ORM sorgusu, context, render
+Ana sayfa + view kodu
+                                       5
+                                     1:00
+                                       C
+Restoran listesini göster: card grid, dinamik veri
+Restoran listesi
+                                       6
+                                     1:00
+                                       C
+Bir restorana tıkla: detay sayfası, menü, yorumlar
+Detay sayfası
+                                       7
+                                     1:00
+                                       A
+Admin'da model yapısını göster: Category, Location, MenuItem
+Admin panel
+                                       8
+                                     1:00
+                                       B
+Admin'da Restaurant model, ilişkiler, seed data
+Admin panel
+                                       9
+                                     0:30
+                                       C
+Admin özelleştirme: list_display, search, filter
+Admin panel
+                                      10
+                                     0:30
+                                       C
+average_rating ve model metodlarını göster
+Detay sayfası + kod
+                                      11
+                                     1:00
+                                      Hep
+Kalan özellikler planı: auth, CRUD, filtre, favori, profil
+Konuşma
+                                      12
+                                     0:30
+                                      Hep
+Sorular & Cevaplar
+Q&A
+
+6. Demo Öncesi Kontrol Listesi
+Demo'dan 2 gün önce tüm maddeler tamamlanmış olmalıdır:
+
+6.1 Teknik Kontroller
+ python manage.py runserver hatasız çalışıyor
+ Tüm URL'ler çalışıyor: /, /restaurants/, /restaurants/1/, /about/, /contact/
+ Admin panele giriş yapılabiliyor (superuser mevcut)
+ Veritabanında yeterli test verisi var (en az 10 restoran, 5 kategori, yorumlar)
+ Sayfalar dinamik veri gösteriyor (hardcoded değil)
+ average_rating template'lerde doğru görünüyor
+ Tüm sayfalar base.html'den extends ediyor, navbar çalışıyor
+ GitHub'da tüm kod push edilmiş, README.md mevcut
+
+6.2 Sunum Hazırlığı
+ Her üye kendi bölümünü en az 1 kez prova etti
+ 10 dakikaya sığdığını kronometreyle doğruladınız
+ Her üye diğerlerinin kodunu da temel seviyede biliyor
+ Olası hoca sorularına cevapları hazırladınız
+ "Kalan özellikler planı" için 2 - 3 cümle hazırladınız
+ Yedek plan: internet yoksa local'de çalışacak şekilde hazırsınız
+
+6.3 "Kalan Özellikler" Konuşma Notu
+Demo'nun sonunda hoca "Bundan sonra ne yapacaksınız?" diye soracaktır. Şöyle cevaplayın:
+
+"MS3'te kullanıcı authentication ekleyeceğiz  -  kayıt, giriş, çıkış. Ardından restoran CRUD işlemleri gelecek: kullanıcılar kendi restoranlarını ekleyip düzenleyebilecek. Review formunu entegre edeceğiz. Arama ve filtreleme özellikleri ekleyeceğiz. Son aşamada favoriler, profil sayfası, menü yönetimi, atomic transactions ve fotoğraf yüklemeyi tamamlayacağız. Bonus olarak responsive CSS ve JavaScript elementleri planladık."
+
+--------------------------------------------------------------------------------
+İlk demo'da başarılar! 🚀

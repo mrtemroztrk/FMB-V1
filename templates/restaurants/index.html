@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}FlavorMap - Ana Sayfa{% endblock %}
+
+{% block content %}
+
+<!-- Hero / Giriş bölümü -->
+<div class="p-5 mb-4 bg-light rounded-3 text-center">
+    <h1 class="display-5 fw-bold">FlavorMap'e Hoş Geldiniz</h1>
+    <p class="lead">Restoran keşfetme ve değerlendirme platformu. Yeni lezzetler keşfet, yorumlarını paylaş!</p>
+    <a href="{% url 'restaurant_list' %}" class="btn btn-primary btn-lg">Restoranları Keşfet</a>
+</div>
+
+<!-- Son eklenen restoranlar -->
+<h2 class="mb-3">Son Eklenen Restoranlar</h2>
+
+{% if restaurants %}
+<div class="row">
+    {% for r in restaurants %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">{{ r.name }}</h5>
+                <!-- Kategori varsa göster -->
+                {% if r.category %}
+                <span class="badge bg-secondary">{{ r.category.name }}</span>
+                {% endif %}
+                <span class="badge bg-success">{{ r.price_range }}</span>
+
+                <p class="card-text mt-2">{{ r.description|truncatewords:20 }}</p>
+
+                <!-- Ortalama puan -->
+                <div class="mb-2">
+                    <strong>Puan:</strong>
+                    {% if r.average_rating > 0 %}
+                        {{ r.average_rating }} / 5
+                        <small class="text-muted">({{ r.review_count }} yorum)</small>
+                    {% else %}
+                        <small class="text-muted">Henüz yorum yok</small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'restaurant_detail' r.pk %}" class="btn btn-outline-primary btn-sm">Detay</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    Henüz restoran eklenmemiş. Yakında yeni lezzetler eklenecek!
+</div>
+{% endif %}
+
+{% endblock %}

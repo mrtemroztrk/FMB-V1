@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Hakkımızda - FlavorMap{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">Hakkımızda</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <h3>FlavorMap Nedir?</h3>
+        <p>
+            FlavorMap, restoran keşfetme ve değerlendirme platformudur.
+            Kullanıcılar yeni restoranlar keşfedebildikleri gibi,
+            yemek deneyimlerini puanlayarak ve yorum yazarak diğer
+            kullanıcılarla paylaşabilirler.
+        </p>
+        <p>
+            Platformumuzda restoranların menülerine göz atabilir, çalışma
+            saatlerini öğrenebilir ve diğer kullanıcıların yorumlarını
+            okuyarak en iyi tercihlerinizi yapabilirsiniz.
+        </p>
+
+        <h3 class="mt-4">Proje Hakkında</h3>
+        <p>
+            Bu proje, Acıbadem Üniversitesi CSE 220 - Web Programming dersi
+            kapsamında geliştirilmektedir. Django framework'ü kullanılarak
+            oluşturulmuştur.
+        </p>
+
+        <h3 class="mt-4">Ekibimiz</h3>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-center mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Kişi A</h5>
+                        <p class="card-text text-muted">Proje Altyapısı & Backend</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Kişi B</h5>
+                        <p class="card-text text-muted">Template & Dinamik View</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Kişi C</h5>
+                        <p class="card-text text-muted">Review & Admin Panel</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ sidebar - özellikler -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><strong>Özellikler</strong></div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">Restoran keşfi ve listeleme</li>
+                <li class="list-group-item">Yorum ve puanlama sistemi</li>
+                <li class="list-group-item">Kategori ve lokasyon filtreleme</li>
+                <li class="list-group-item">Menü görüntüleme</li>
+                <li class="list-group-item">Favori listesi</li>
+                <li class="list-group-item">Kullanıcı profili</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

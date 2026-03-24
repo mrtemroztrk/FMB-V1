@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Restoranlar - FlavorMap{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">Tüm Restoranlar</h1>
+
+{% if restaurants %}
+<div class="row">
+    {% for r in restaurants %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">{{ r.name }}</h5>
+
+                <!-- Kategori ve fiyat bilgisi badge olarak -->
+                {% if r.category %}
+                <span class="badge bg-secondary">{{ r.category.name }}</span>
+                {% endif %}
+                <span class="badge bg-success">{{ r.price_range }}</span>
+
+                <!-- Lokasyon bilgisi -->
+                {% if r.location %}
+                <p class="card-text text-muted mt-2 mb-1">
+                    {{ r.location.city }} / {{ r.location.district }}
+                </p>
+                {% endif %}
+
+                <p class="card-text">{{ r.description|truncatewords:15 }}</p>
+
+                <!-- Puan gösterimi -->
+                <div class="mb-2">
+                    {% if r.average_rating > 0 %}
+                        <strong>{{ r.average_rating }}</strong> / 5
+                        <small class="text-muted">({{ r.review_count }} yorum)</small>
+                    {% else %}
+                        <small class="text-muted">Henüz yorum yok</small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer">
+                <!-- pk ile detay sayfasına link -->
+                <a href="{% url 'restaurant_detail' r.pk %}" class="btn btn-outline-primary btn-sm">
+                    Detaylı İncele
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Hiç restoran yoksa bu mesaj gösterilir -->
+<div class="alert alert-info">
+    Henüz restoran bulunmuyor.
+</div>
+{% endif %}
+
+{% endblock %}

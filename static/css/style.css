@@ -1,0 +1,52 @@
+/* FlavorMap - Özel Stiller */
+/* Bootstrap'in üzerine ince ayarlar */
+
+/* Navbar markayı vurgula */
+.navbar-brand {
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+}
+
+/* Card hover efekti - listede restoran kartlarına hafif yükselme */
+.card {
+    transition: transform 0.2s ease;
+}
+.card:hover {
+    transform: translateY(-3px);
+}
+
+/* Hero / jumbotron bölümü */
+.bg-light.rounded-3 {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+}
+
+/* Footer her zaman sayfanın altında kalsın */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+main {
+    flex: 1;
+}
+
+/* Badge'lerin arasında boşluk */
+.badge + .badge {
+    margin-left: 0.25rem;
+}
+
+/* Detay sayfasındaki bilgi kartları */
+.card-header {
+    background-color: #343a40;
+    color: #fff;
+}
+
+/* Yorum kartları */
+.card-subtitle {
+    color: #495057;
+}
+
+/* Tablo satırları okunabilirlik */
+.table-striped tbody tr:hover {
+    background-color: #f0f0f0;
+}

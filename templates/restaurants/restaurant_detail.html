@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ restaurant.name }} - FlavorMap{% endblock %}
+
+{% block content %}
+
+<!-- Restoran başlığı ve temel bilgiler -->
+<div class="row">
+    <div class="col-md-8">
+        <h1>{{ restaurant.name }}</h1>
+        {% if restaurant.category %}
+        <span class="badge bg-secondary">{{ restaurant.category.name }}</span>
+        {% endif %}
+        <span class="badge bg-success">{{ restaurant.get_price_range_display }}</span>
+
+        <!-- Ortalama puan -->
+        <div class="my-3">
+            <h5>
+                Puan:
+                {% if restaurant.average_rating > 0 %}
+                    {{ restaurant.average_rating }} / 5
+                    <small class="text-muted">({{ restaurant.review_count }} yorum)</small>
+                {% else %}
+                    <small class="text-muted">Henüz yorum yok</small>
+                {% endif %}
+            </h5>
+        </div>
+
+        <p class="lead">{{ restaurant.description }}</p>
+    </div>
+
+    <!-- Sağ taraf: iletişim bilgileri -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><strong>İletişim Bilgileri</strong></div>
+            <div class="card-body">
+                <p><strong>Adres:</strong> {{ restaurant.address }}</p>
+                <p><strong>Telefon:</strong> {{ restaurant.phone }}</p>
+                {% if restaurant.location %}
+                <p><strong>Konum:</strong> {{ restaurant.location }}</p>
+                {% endif %}
+                <p><strong>Eklenme:</strong> {{ restaurant.created_at|date:"d.m.Y" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr>
+
+<!-- ================================================================== -->
+<!-- Menü bölümü -->
+<!-- ================================================================== -->
+<h3 class="mt-4">Menü</h3>
+
+{% if menu_items %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Ürün</th>
+                <th>Açıklama</th>
+                <th>Kategori</th>
+                <th>Fiyat</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in menu_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.description|default:"-" }}</td>
+                <td><span class="badge bg-info">{{ item.category }}</span></td>
+                <td><strong>{{ item.price }} TL</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Henüz menü eklenmemiş.</p>
+{% endif %}
+
+<!-- ================================================================== -->
+<!-- Çalışma saatleri bölümü -->
+<!-- ================================================================== -->
+<h3 class="mt-4">Çalışma Saatleri</h3>
+
+{% if opening_hours %}
+<div class="table-responsive">
+    <table class="table table-sm" style="max-width: 400px;">
+        <tbody>
+            {% for hours in opening_hours %}
+            <tr>
+                <td><strong>{{ hours.get_day_of_week_display }}</strong></td>
+                <td>{{ hours.open_time|time:"H:i" }} - {{ hours.close_time|time:"H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Çalışma saatleri henüz eklenmemiş.</p>
+{% endif %}
+
+<!-- ================================================================== -->
+<!-- Yorumlar bölümü -->
+<!-- ================================================================== -->
+<h3 class="mt-4">Yorumlar ({{ reviews|length }})</h3>
+
+{% if reviews %}
+    {% for review in reviews %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h6 class="card-subtitle mb-2">
+                    <strong>{{ review.user.username }}</strong>
+                </h6>
+                <span class="text-muted">{{ review.created_at|date:"d.m.Y" }}</span>
+            </div>
+            <!-- Puan gösterimi -->
+            <div class="mb-2">
+                Puan: <strong>{{ review.rating }}</strong> / 5
+            </div>
+            <p class="card-text">{{ review.comment }}</p>
+
+            <!-- Yoruma gelen yanıtlar -->
+            {% if review.replies.all %}
+            <div class="ms-4 mt-2">
+                {% for reply in review.replies.all %}
+                <div class="border-start border-3 ps-3 mb-2">
+                    <small>
+                        <strong>{{ reply.user.username }}</strong>
+                        <span class="text-muted">- {{ reply.created_at|date:"d.m.Y" }}</span>
+                    </small>
+                    <p class="mb-0">{{ reply.comment }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<p class="text-muted">Henüz yorum yapılmamış. İlk yorumu sen yaz!</p>
+{% endif %}
+
+<!-- Sayfa altında restoran listesine dönüş linki -->
+<div class="mt-4">
+    <a href="{% url 'restaurant_list' %}" class="btn btn-secondary">Tüm Restoranlara Dön</a>
+</div>
+
+{% endblock %}

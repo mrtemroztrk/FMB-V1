@@ -1,0 +1,451 @@
+
+                                   FlavorMap
+                  Restaurant Review & Discovery Platform
+
+--------------------------------------------------------------------------------
+PROJE PLANI & GÖREV DAĞILIMI
+
+                          CSE 220  -  Web Programming
+                    Acıbadem Üniversitesi  -  Spring 2026
+
+                                 Ekip Üyeleri
+                         🟢  Kişi A  -  [Ad Soyad]
+                         🟠  Kişi B  -  [Ad Soyad]
+                         🔵  Kişi C  -  [Ad Soyad]
+
+                         Hazırlanma Tarihi: Mart 2026
+
+1. Proje Genel Bakışı
+Bu doküman, FlavorMap projesinin tüm görevlerini atomik parçalara ayırarak 3 kişilik ekip arasında eşit iş yükü dağılımı yapmaktadır. Her görev, hangi dosyaların kim tarafından commit atılacağını ve GitHub commit sırasını içerir.
+
+1.1 Zaman Çizelgesi
+                                    Dönem
+                                     Hafta
+                                     Hedef
+MS1
+Hafta 4
+Proje kurulumu + Views + Templates + URL routing
+MS2
+Hafta 6
+Models + Migrations + Admin + Dinamik sayfalar + GitHub
+Demo 1
+Hafta 8
+PROGRESS DEMO  -  MS1 + MS2 canlı sunum (10 dk)
+MS3
+Hafta 9
+Forms + CRUD + Authentication + Arama & Filtreleme
+Geliştirme
+Hafta 10 - 13
+Kalan özellikler: transactions, foto, menü, favori, profil, yanıtlar
+Final Demo
+Hafta 14 - 15
+FINAL DEMO + HARDCOPY RAPOR
+
+1.2 Ekip Rolleri & Renk Kodlaması
+Aşağıdaki tabloda her ekip üyesinin sorumluluk alanları ve renk kodları belirtilmiştir:
+                                     Üye
+                             Ana Sorumluluk Alanı
+                                Görev Sayısı
+Kişi A
+Proje altyapısı, Auth, Arama, Profil, JS
+12 görev (T01, T02, T07, T08, T11, T14, T18, T19, T24, T27, T30, T33, T36)
+Kişi B
+Template, Dinamik view, CRUD, Menü, Yanıt, Sıralama
+12 görev (T03, T04, T09, T12, T15, T20, T21, T25, T28, T31, T34)
+Kişi C
+Liste/Detay view, Review, Admin, Favori, Atomic, CSS
+12 görev (T05, T06, T10, T13, T16, T17, T22, T23, T26, T29, T32, T35)
+
+2. Görev Detayları & Commit Sırası
+Aşağıda tüm görevler faz bazında sıralanmıştır. Her görev atomik bir iş birimini temsil eder ve tek bir commit olarak atılmalıdır.
+
+2.1 MS1  -  Proje Kurulumu + Views + Templates (Hafta 4)
+                                       #
+                                    Görev
+                                   Dosyalar
+                                     Kişi
+                                  Açıklama
+                                      T01
+Django Proje Oluşturma & Ayarlar
+manage.py, flavormap/, restaurants/, requirements.txt, .gitignore
+                                       A
+django-admin startproject flavormap, app oluşturma, INSTALLED_APPS, settings.py yapılandırması, .gitignore, requirements.txt
+                                      T02
+URL Routing Yapısı
+flavormap/urls.py, restaurants/urls.py
+                                       A
+Proje ve app seviyesinde urls.py, en az 5 URL pattern: home, restaurant-list, restaurant-detail, about, contact
+                                      T03
+base.html Template Oluşturma
+templates/base.html, static/css/style.css
+                                       B
+Header, navbar, content block, footer içeren ana template. Bootstrap 5 CDN entegrasyonu
+                                      T04
+Ana Sayfa (Home) View & Template
+restaurants/views.py (index), templates/restaurants/index.html
+                                       B
+index view fonksiyonu, hardcoded restoran verileri ile ana sayfa template
+                                      T05
+Restoran Listesi View & Template
+restaurants/views.py (list), templates/restaurants/restaurant_list.html
+                                       C
+restaurant_list view, hardcoded restoran listesi, for loop ile listeleme, card yapısı
+                                      T06
+Restoran Detay View & Template
+restaurants/views.py (detail), templates/restaurants/restaurant_detail.html
+                                       C
+restaurant_detail view, tek restoran gösterimi, if/else kontrolleri, detay sayfası
+                                      T07
+Hakkımızda & İletişim Sayfaları
+templates/restaurants/about.html, templates/restaurants/contact.html
+                                       A
+about ve contact view fonksiyonları, statik içerik sayfaları, template tags kullanımı
+
+2.2 MS2  -  Models + Admin + Dinamik Veri (Hafta 6)
+                                       #
+                                    Görev
+                                   Dosyalar
+                                     Kişi
+                                  Açıklama
+                                      T08
+Category & Location Modelleri
+restaurants/models.py (Category, Location)
+                                       A
+Category modeli (name, slug, description). City/District modeli. ForeignKey ilişkileri, __str__ metodları
+                                      T09
+Restaurant Modeli
+restaurants/models.py (Restaurant)
+                                       B
+Restaurant modeli: name, description, address, phone, price_range, category FK, location FK, created_by FK, created_at, updated_at
+                                      T10
+Review & Rating Modeli
+restaurants/models.py (Review)
+                                       C
+Review modeli: restaurant FK, user FK, rating (1-5), comment, created_at. unique_together constraint
+                                      T11
+MenuItem & OpeningHours Modelleri
+restaurants/models.py (MenuItem, OpeningHours)
+                                       A
+MenuItem: restaurant FK, name, description, price, category. OpeningHours: restaurant FK, day_of_week, open_time, close_time
+                                      T12
+Favorite & ReviewReply Modelleri
+restaurants/models.py (Favorite, ReviewReply)
+                                       B
+Favorite: user FK, restaurant FK, unique_together. ReviewReply: review FK, user FK, comment, created_at
+                                      T13
+Migration & Admin Panel
+restaurants/admin.py, migrations/
+                                       C
+makemigrations, migrate. Tüm modeller admin.site.register ile kayıt. list_display, search_fields, list_filter
+                                      T14
+Test Verileri Oluşturma
+restaurants/management/commands/seed_data.py
+                                       A
+management command veya fixture ile örnek veri: 5+ kategori, 3+ lokasyon, 10+ restoran, menü öğeleri, yorumlar
+                                      T15
+Dinamik View Güncellemeleri
+restaurants/views.py (tüm view güncellemeleri)
+                                       B
+Tüm view fonksiyonlarını ORM sorgularıyla güncelleme. objects.all(), objects.get(), annotate() kullanımı
+                                      T16
+Model Metodları & average_rating
+restaurants/models.py (metodlar), templates/ güncellemeleri
+                                       C
+__str__ kontrolü, average_rating() property, review sayısı hesaplama, template'lerde kullanım
+                                      T17
+GitHub Repo & README
+README.md, .gitignore güncelleme
+                                       C
+GitHub repo oluşturma, README.md (kurulum talimatları, proje açıklaması), TA ile paylaşım
+
+2.3 MS3  -  Forms + CRUD + Auth + Filtreleme (Hafta 9)
+                                       #
+                                    Görev
+                                   Dosyalar
+                                     Kişi
+                                  Açıklama
+                                      T18
+User Registration Form
+restaurants/forms.py (RegisterForm), templates/registration/register.html
+                                       A
+Kayıt formu: username, email, password, password confirmation. Form validasyonu, hata mesajları
+                                      T19
+Login & Logout Sistemi
+templates/registration/login.html, base.html güncelleme
+                                       A
+Django auth login/logout view'ları, login.html template, navbar'da login/logout butonları
+                                      T20
+Restaurant Create (ModelForm)
+restaurants/forms.py (RestaurantForm), restaurants/views.py, templates/restaurants/restaurant_form.html
+                                       B
+RestaurantForm ModelForm, create view (@login_required), form template, validasyon
+                                      T21
+Restaurant Edit & Delete
+restaurants/views.py (edit, delete), templates/restaurants/restaurant_confirm_delete.html
+                                       B
+Edit view (pre-filled, sadece oluşturan), Delete view (POST, onay sayfası), ownership kontrolü
+                                      T22
+Review Form & Sistemi
+restaurants/forms.py (ReviewForm), templates/restaurants/restaurant_detail.html güncelleme
+                                       C
+ReviewForm, detay sayfasında yorum formu, 1-5 yıldız seçimi, kullanıcı başına 1 yorum kısıtı
+                                      T23
+Review Düzenleme & Silme
+restaurants/views.py (edit_review, delete_review), templates/
+                                       C
+Kendi yorumunu düzenleme/silme view'ları, ownership kontrolü, @login_required
+                                      T24
+Arama Fonksiyonu
+restaurants/views.py (search), templates/restaurants/search_results.html
+                                       A
+Search bar (GET), title__icontains | description__icontains | location__icontains, sonuç sayfası
+                                      T25
+Kategori & Lokasyon Filtreleri
+restaurants/views.py (filter logic), templates/restaurants/restaurant_list.html güncelleme
+                                       B
+Dropdown filtreler: kategori ve lokasyon. URL parametreleri ile filtreleme, template güncellemeleri
+                                      T26
+Fiyat Aralığı Filtresi
+restaurants/views.py (price filter), templates/ güncelleme
+                                       C
+Fiyat aralığı dropdown (Euro, EuroEuro, EuroEuroEuro), boş sonuç mesajı, filtrelerin birleştirilmesi
+                                      T29
+Favoriler Sistemi
+restaurants/views.py (toggle_favorite, favorites_list), templates/restaurants/favorites.html
+                                       C
+Favori ekleme/çıkarma toggle view, favoriler listesi sayfası, @login_required
+
+2.4 Post-MS3  -  Kalan Özellikler (Hafta 10 - 13)
+                                       #
+                                    Görev
+                                   Dosyalar
+                                     Kişi
+                                  Açıklama
+                                      T27
+Fotoğraf Yükleme (ImageField)
+restaurants/models.py, settings.py, flavormap/urls.py, forms.py güncelleme
+                                       A
+Restaurant modeline ImageField ekleme, MEDIA_URL/MEDIA_ROOT ayarları, Pillow kurulumu, upload formu
+                                      T28
+Menü Yönetimi CRUD
+restaurants/forms.py (MenuItemForm), views.py, templates/restaurants/menu_*.html
+                                       B
+Menü öğesi ekleme/düzenleme/silme formları, restoran sahibi kontrolü, menü görüntüleme
+                                      T30
+Kullanıcı Profil Sayfası
+restaurants/views.py (profile), templates/restaurants/profile.html
+                                       A
+Profil sayfası: kullanıcı bilgileri, yazdığı yorumlar, favori restoranları, istatistikler
+                                      T31
+Yorum Yanıtları (Reply)
+restaurants/views.py (reply_review), templates/restaurants/restaurant_detail.html güncelleme
+                                       B
+Yorumlara yanıt formu, tek seviye nesting, yanıt görüntüleme, @login_required
+                                      T32
+Atomic Transactions
+restaurants/views.py (atomic işlemleri)
+                                       C
+transaction.atomic() kullanımı: restoran+menü oluşturma, IntegrityError yakalama, rollback senaryoları
+                                      T33
+Ana Sayfa: Top-Rated & Newest
+restaurants/views.py (index güncelleme), templates/restaurants/index.html güncelleme
+                                       A
+Ana sayfada en yüksek puanlı ve en yeni restoranlar bölümleri, sıralama mantığı
+                                      T34
+Sıralama & Sorting
+restaurants/views.py (sorting logic), templates/ güncelleme
+                                       B
+Restoran listesinde rating, isim, tarih ile sıralama seçenekleri, URL parametreleri
+
+2.5 Bonus Özellikler & Final
+                                       #
+                                    Görev
+                                   Dosyalar
+                                     Kişi
+                                  Açıklama
+                                      T35
+CSS & Responsive Tasarım
+static/css/style.css, tüm template güncellemeleri
+                                       C
+Profesyonel Bootstrap/CSS stili, mobil uyumlu layout, card tasarımları, renk teması
+                                      T36
+JavaScript Elementleri
+static/js/main.js, template güncellemeleri
+                                       A
+Yıldız rating widget, dinamik filtre, modal pencereler, interaktif özellikler
+                                      T37
+Son Test & Bug Fix & Rapor
+Tüm dosyalar
+                                      Hep
+Tüm özelliklerin end-to-end testi, bug düzeltmeleri, final rapor hazırlığı, demo hazırlığı
+
+3. GitHub Commit Akışı & Kurallar
+3.1 Branch Stratejisi
+Projenin düzgün yönetimi için aşağıdaki branch stratejisi uygulanacaktır:
+main: Sadece stabil ve çalışan kod. Direkt push yapılmaz, merge ile güncelenir.
+develop: Geliştirme branch'i. Tüm feature branch'ler buraya merge edilir.
+feature/[gorev-adi]: Her görev için ayrı branch. Örnek: feature/T01-proje-kurulum, feature/T08-category-model
+
+3.2 Commit Mesaj Formatı
+Her commit mesajı aşağıdaki formatta olmalıdır:
+[T##] Kısa açıklama
+Örnekler:
+[T01] Django proje oluşturma ve temel ayarlar
+[T08] Category ve Location modelleri oluşturuldu
+[T22] Review form ve yıldız rating sistemi eklendi
+
+3.3 Commit Sırası Kuralı
+Görevler sıralı bağımlılıklara sahiptir. Aşağıdaki sıra mutlaka takip edilmelidir:
+T01 --> T02 --> T03 --> T04 --> T05 --> T06 --> T07  (MS1  -  Sıralı, her biri bir öncekine bağımlı)
+T08, T09, T10 --> paralel başlayabilir  (MS2 modelleri bağımsız tasarlanabilir)
+T11, T12 --> T08-T10 sonrası  (FK ilişkileri nedeniyle)
+T13 --> Tüm modeller bittikten sonra  (Admin tüm modelleri gerektirir)
+T18-T19 --> T20-T26'dan önce  (Auth, CRUD için önkoşul)
+T27-T35 --> paralel yürüyebilir  (Bağımsız özellikler)
+
+3.4 Pull Request & Merge Kuralları
+Her feature branch tamamlandığında develop branch'ine Pull Request açılır. En az 1 ekip üyesi code review yapar. Conflict'ler merge eden kişi tarafından çözülür. main branch'e merge sadece demo öncesi yapılır.
+
+4. Haftalık Çalışma Planı
+                                     Hafta
+                                    Kişi A
+                                    Kişi B
+                                    Kişi C
+                                   Milestone
+                                       3
+T01, T02
+T03, T04
+T05, T06
+
+                                       4
+T07
+ -- 
+ -- 
+MS1 Tamamlandı
+                                       5
+T08, T11
+T09, T12
+T10, T13
+
+                                       6
+T14
+T15
+T16, T17
+MS2 Tamamlandı
+                                       7
+Demo hazırlık
+Demo hazırlık
+Demo hazırlık
+
+                                       8
+ -- 
+ -- 
+ -- 
+PROGRESS DEMO
+                                       9
+T18, T19, T24
+T20, T21, T25
+T22, T23, T26
+MS3 Tamamlandı
+                                      10
+T27
+T28
+T29
+
+                                      11
+T30
+T31
+T32
+
+                                      12
+T33, T36
+T34
+T35
+
+                                      13
+T37 (Ortak)
+T37 (Ortak)
+T37 (Ortak)
+Final hazırlık
+                                    14 - 15
+Final Demo
+Final Demo
+Final Demo
+FINAL DEMO
+
+5. Dosya Sahipliği Haritası
+Aşağıda hangi dosyaların birincil olarak kime ait olduğu belirtilmiştir. Dosya sahibi, o dosyadaki değişikliklerden sorumludur ve conflict durumlarında son söz sahibidir.
+
+                                 Dosya/Klasör
+                                     Sahip
+                                  Açıklama
+manage.py, flavormap/settings.py
+                                       A
+Proje ayarları
+flavormap/urls.py
+                                       A
+Ana URL routing
+restaurants/urls.py
+                                       A
+App URL routing
+restaurants/models.py
+                                     Ortak
+Tüm ekip (kendi modeli)
+restaurants/admin.py
+                                       C
+Admin panel
+restaurants/views.py
+                                     Ortak
+Tüm ekip (kendi view'leri)
+restaurants/forms.py
+                                     Ortak
+Tüm ekip (kendi formları)
+templates/base.html
+                                       B
+Ana template
+templates/registration/
+                                       A
+Auth template'leri
+templates/restaurants/index.html
+                                      B+A
+Ana sayfa
+templates/restaurants/restaurant_list.html
+                                      C+B
+Restoran listesi
+templates/restaurants/restaurant_detail.html
+                                       C
+Detay sayfası
+templates/restaurants/restaurant_form.html
+                                       B
+CRUD formları
+templates/restaurants/profile.html
+                                       A
+Profil sayfası
+templates/restaurants/favorites.html
+                                       C
+Favoriler sayfası
+templates/restaurants/menu_*.html
+                                       B
+Menü sayfaları
+static/css/style.css
+                                       C
+CSS stilleri
+static/js/main.js
+                                       A
+JavaScript
+README.md
+                                       C
+Proje dokümantasyonu
+
+6. Ekip İçi Kurallar
+6.1 İletişim
+Haftalık en az 1 toplantı yapılacaktır (yüz yüze veya online). Her toplantıda ilerleme durumu, engeller ve sonraki adımlar konuşulacaktır. Acil durumlarda WhatsApp/Telegram grubu kullanılacaktır.
+6.2 Code Review
+Her Pull Request en az 1 kişi tarafından incelenecektir. Review süresi maksimum 24 saattir. Büyük değişiklikler (model değişikliği vb.) tüm ekibin onayı gerektirir.
+6.3 Conflict Çözümü
+Ortak dosyalarda (models.py, views.py, forms.py) çakışmaları önlemek için her kişi kendi görevine ait kısmı yazar. Conflict durumunda dosya sahibi çözer. Eğer dosya "Ortak" ise merge eden kişi çözer.
+6.4 Demo Hazırlık Kuralları
+Demo'dan 2 gün önce tüm özellikler main branch'e merge edilmiş olmalıdır. Demo günü herkes kodu bilmeli ve sorulara cevap verebilmelidir. Demo senaryosu önceden hazırlanıp prova edilmelidir.
+
+--------------------------------------------------------------------------------
+Başarılar dileriz! 🚀
